@@ -25,7 +25,17 @@ export type ProjectDetails = {
   archivedAt: string | null;
 };
 
+
+export type ProjectMember = {
+  userId: string;
+  username: string;
+  email: string;
+  role: ProjectRole;
+  joinedAt: string; 
+}
+
 // Só OWNER e ADMIN podem editar o projeto, os quadros e as colunas.
 export function canEdit(role: ProjectRole): boolean {
   return role === "OWNER" || role === "ADMIN";
 }
+

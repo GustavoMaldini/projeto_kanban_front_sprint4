@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { projectsService } from "@/services/projectsService";
 import { getErrorMessage } from "@/types/appError";
-import { canEdit, type ProjectDetails as Details, type ProjectRole } from "@/types/project";
+import { canEdit, type ProjectDetails as Details, type ProjectRole,type ProjectMember } from "@/types/project";
 
 const roleLabel: Record<ProjectRole, string> = {
   OWNER: "Dono",
@@ -34,6 +34,10 @@ export function ProjectDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [members, setMembers]=useState<ProjectMember[]>([]);
+  const [membersLoading, setMembersLoading]=useState(false);
+  const [membersError, setMembersError]=useState("");
+
   useEffect(() => {
     projectsService
       .getById(projectId)
@@ -41,6 +45,36 @@ export function ProjectDetails() {
       .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoading(false));
   }, [projectId]);
+
+
+  useEffect(()=>{
+    if(tab !== "membros")return;
+
+    let ignore = false;
+    setMembersLoading(true)
+    setMembersError("")
+
+
+    projectsService
+      .listMember(projectId)
+      
+      .then((data)=>{
+        if (!ignore)setMembers(data)
+      })
+      
+      .catch((err)=> {
+        if(!ignore)setMembersError(getErrorMessage(err));
+      })
+
+      .finally(() => {
+        if (!ignore) setMembersLoading(false);
+      });
+
+      return () =>{
+        ignore = true;
+      };
+  },[projectId,tab])
+
 
   if (loading) return <p className="text-muted-foreground">Carregando projeto...</p>;
 
@@ -54,6 +88,7 @@ export function ProjectDetails() {
       </section>
     );
   }
+
 
   const editable = canEdit(project.role);
   // Configurações só aparece para quem pode editar (OWNER e ADMIN).
@@ -113,11 +148,42 @@ export function ProjectDetails() {
 
       {tab === "quadros" && <BoardsSection projectId={project.id} canEdit={editable} />}
 
-      {tab === "membros" && (
-        <p className="rounded-xl border border-dashed bg-card p-6 text-center text-muted-foreground">
-          A gestão de membros fica para a Sprint 5.
-        </p>
+     {tab === "membros" && (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold">Membros do projeto</h2>
+
+          {membersLoading && (
+            <p className="text-muted-foreground">Carregando membros...</p>
+          )}
+
+          {membersError && <Alert>{membersError}</Alert>}
+
+          {!membersLoading && !membersError && members.length === 0 && (
+            <p className="text-muted-foreground">Nenhum membro encontrado.</p>
+          )}
+
+          {!membersLoading && members.length > 0 && (
+            <ul className="divide-y rounded-xl border bg-card">
+              {members.map((member) => (
+                <li
+                  key={member.userId}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div>
+                    <p className="font-medium">{member.username}</p>
+                    <p className="text-sm text-muted-foreground">{member.email}</p>
+                  </div>
+
+                  <div className="text-sm">
+                    {roleLabel[member.role]}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
+
 
       {tab === "configuracoes" && editable && (
         <ProjectSettings project={project} onRenamed={(name) => setProject({ ...project, name })} />

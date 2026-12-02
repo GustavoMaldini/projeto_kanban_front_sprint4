@@ -1,4 +1,4 @@
-import type { ArchivedProject, Project } from "@/types/project";
+import type { ArchivedProject, Project, ProjectMember } from "@/types/project";
 import { getSessionUser } from "../session";
 import type { ProjectsService } from "../projectsService";
 import { delay } from "./delay";
@@ -70,4 +70,19 @@ export const mockProjectsService: ProjectsService = {
     await delay();
     saveProjects(getProjects().filter((p) => p.id !== id));
   },
+
+async listMember(): Promise<ProjectMember[]> {
+  await delay();
+  const user = getSessionUser();
+
+  if (!user) return [];
+
+  return [{
+    userId: user.id,
+    username: user.username,
+    email: user.email,
+    role: "OWNER",
+    joinedAt: new Date().toISOString(),
+  }];
+},
 };

@@ -1,7 +1,12 @@
-import type { ArchivedProject, Project, ProjectDetails } from "@/types/project";
+import type { ArchivedProject, 
+  Project, 
+  ProjectDetails,
+  ProjectMember,
+ } from "@/types/project";
 import { dataSource } from "./config";
 import { httpProjectsService } from "./http/projects";
 import { mockProjectsService } from "./mock/projects";
+
 
 export type ProjectsService = {
   list(): Promise<Project[]>;
@@ -12,6 +17,7 @@ export type ProjectsService = {
   archive(id: string): Promise<void>;
   restore(id: string): Promise<void>;
   remove(id: string): Promise<void>;
+  listMember(projectId: string):Promise<ProjectMember[]>;
 };
 
 export const projectsService: ProjectsService =

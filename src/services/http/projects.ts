@@ -1,4 +1,9 @@
-import type { ArchivedProject, Project, ProjectDetails } from "@/types/project";
+import type { ArchivedProject, 
+  Project, 
+  ProjectDetails,
+  ProjectMember, 
+} from "@/types/project";
+
 import { api } from "../api";
 import type { ProjectsService } from "../projectsService";
 
@@ -45,5 +50,14 @@ export const httpProjectsService: ProjectsService = {
 
   async remove(id) {
     await api.delete(`/api/v1/projects/${id}`);
+  },
+
+  async listMember(projectId) {
+    const response = await api.get<ProjectMember[]>(
+      `/api/v1/projects/${projectId}/members`,
+      { params: { page: 0, size: 100 } },
+    );
+
+    return response.data;
   },
 };
